@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="author" content="Adonaï GOUHIZOUN">
+<meta name="description" content="Photo Éduc Master : renommer les photos d’identité des apprenants au format EducMaster.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Photo Éduc Master</title>
+<style>
+:root{--bg:#f7f4f1;--card:#ffffff;--tx:#1f1a17;--mut:#6b625b;--ac:#c2410c;--on:#ffffff;--bd:#e7dfd8;--ok:#15803d;--warn:#b45309;--soft:#fff1e8;color-scheme:light dark;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--card:#221c17;--tx:#f4eee8;--mut:#a99d93;--ac:#fb923c;--on:#2a0f02;--bd:#3a312a;--ok:#4ade80;--warn:#fbbf24;--soft:#2e2118}}
+:root[data-theme="dark"]{--bg:#17130f;--card:#221c17;--tx:#f4eee8;--mut:#a99d93;--ac:#fb923c;--on:#2a0f02;--bd:#3a312a;--ok:#4ade80;--warn:#fbbf24;--soft:#2e2118}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--ac);color:var(--on);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;border-radius:0 0 22px 22px}
+.hd{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.hd img{width:46px;height:46px;border-radius:12px;flex:none}
+.hd h1{margin:0;font-size:20px;line-height:1.2;font-weight:700}
+.hd p{margin:2px 0 0;font-size:13px;opacity:.9}
+.w{max-width:560px;margin:0 auto;padding:14px 14px 28px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.t{display:flex;align-items:center;font-weight:700;margin-bottom:10px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ac);color:var(--on);font-size:14px;margin-right:10px;flex:none}
+.m{color:var(--mut);font-size:14px}
+.btn,button{display:block;width:100%;background:var(--ac);color:var(--on);border:0;border-radius:12px;padding:13px 14px;font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+input[type=file]{display:none}
+.chips{display:flex;gap:8px;margin:0 2px 12px}
+.chip{background:var(--soft);color:var(--tx);border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.th{width:100%;max-height:230px;object-fit:contain;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.r{margin:10px 0;font-weight:600;word-break:break-all;font-size:14px}
+.r.ok{color:var(--ok)}.r.bad{color:var(--warn)}
+.it{padding:11px 12px;border:1px solid var(--bd);border-radius:12px;margin-top:6px;font-weight:500;background:var(--soft)}
+#msg{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--bd);font-weight:600;font-size:14px;word-break:break-all}
+#msg:empty{display:none}
+.ct{display:flex;gap:8px;margin-top:10px}.ct a{flex:1;padding:12px 6px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<header><div class="hd"><img alt="Logo Photo Éduc Master" src="data:image/png;base64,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"><div><h1>Photo Éduc Master</h1><p>Photos d’identité au format EducMaster</p></div></div></header>
+
+<div class="w">
+<div class="chips"><span class="chip"><span id="nb">0</span> élèves</span><span class="chip"><span id="np">0</span> photos</span></div>
+<div id="msg"></div>
+
+<div class="c"><div class="t"><span class="n">1</span>Liste des élèves</div>
+<label class="btn" for="pdf">Importer le PDF d’EducMaster</label><input id="pdf" type="file" accept="application/pdf">
+<div class="m" style="margin-top:8px">À faire une seule fois par classe. La liste reste gardée dans l’application.</div></div>
+
+<div class="c"><div class="t"><span class="n">2</span>Ajouter des photos</div>
+<div class="row" style="margin-top:0">
+<label class="btn" for="gal">Galerie (plusieurs)</label><input id="gal" type="file" accept="image/*" multiple>
+<label class="btn sec" for="cam">Prendre</label><input id="cam" type="file" accept="image/*" capture="environment">
+</div>
+<div class="m" style="margin-top:8px">Vos photos et les prénoms tapés restent gardés, même si vous quittez l’application. Depuis WhatsApp, utilisez « Partager ».</div></div>
+
+<div id="ph"></div>
+
+<div class="c"><div class="t"><span class="n">3</span>Terminer</div>
+<button id="zip">Tout enregistrer en ZIP</button>
+<button id="fin" class="sec" style="margin-top:8px">J’ai fini : tout remettre à zéro</button></div>
+
+<div class="c"><div class="t">Conçue par Adonaï GOUHIZOUN</div>
+<div class="m">Une question ou une idée pour améliorer l’application ?</div>
+<div class="ct">
+<a class="btn" href="tel:+2290196908130">Appeler</a>
+<a class="btn" href="https://wa.me/2290196908130?text=Bonjour%2C%20je%20vous%20%C3%A9cris%20depuis%20l%E2%80%99application%20Photo%20%C3%89duc%20Master." target="_blank" rel="noopener">WhatsApp</a>
+<a class="btn" href="mailto:genieideepromotion@gmail.com?subject=Photo%20%C3%89duc%20Master">E-mail</a>
+</div></div>
+<footer>Photo Éduc Master · version 1.0 · 2026</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const up=s=>s===s.toUpperCase()&&s!==s.toLowerCase();
+const sx=x=>x==='M'||x==='F';
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const clean=s=>s.trim().replace(/\s*-\s*/g,'-').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_');
+const msg=t=>{$('msg').textContent=t};
+let eleves=[],photos=[];
+
+/* ---- stockage durable (IndexedDB) ---- */
+const DB=new Promise((ok,ko)=>{const r=indexedDB.open('educ',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});r.result.createObjectStore('kv')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+function tx(st,mode,fn){return DB.then(db=>new Promise((ok,ko)=>{
+  const t=db.transaction(st,mode),r=fn(t.objectStore(st));
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}))}
+const allPhotos=()=>tx('photos','readonly',s=>s.getAll());
+const addPhoto=(blob,name)=>tx('photos','readwrite',s=>s.add({blob,name,q:'',m:null,saved:false}));
+const savePhoto=p=>{const o=Object.assign({},p);delete o.url;return tx('photos','readwrite',s=>s.put(o))};
+const delPhoto=id=>tx('photos','readwrite',s=>s.delete(id));
+const clearPhotos=()=>tx('photos','readwrite',s=>s.clear());
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---- lecture du PDF ---- */
+function parse(lines){
+  const deb=/^\s*\d+\s+(\d{12,14})\s+(.*)$/,out=[];
+  let mat=null,t=[],fini=false;
+  const flush=()=>{
+    if(!mat)return;
+    const i=t.findIndex(sx),n=i<0?t:t.slice(0,i);
+    let k=0;while(k<n.length&&up(n[k]))k++;
+    if(k>0&&k<n.length)out.push({m:mat,n:n.slice(0,k).join(' '),p:n.slice(k).join(' ')});
+  };
+  for(const l of lines){
+    const m=deb.exec(l);
+    if(m){flush();mat=m[1];t=m[2].trim().split(/\s+/);fini=t.some(sx)}
+    else if(mat&&!fini&&l.trim()){t=t.concat(l.trim().split(/\s+/));fini=t.some(sx)}
+  }
+  flush();return out;
+}
+async function lire(file){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,lines=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const c=await(await pdf.getPage(p)).getTextContent();
+    const it=c.items.filter(i=>i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+    let cur=null;
+    for(const i of it){if(cur&&Math.abs(cur.y-i.y)<3)cur.t.push(i);else{cur={y:i.y,t:[i]};lines.push(cur)}}
+  }
+  return lines.map(l=>l.t.sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ').normalize('NFC'));
+}
+const nbTxt=()=>{$('nb').textContent=eleves.length};
+$('pdf').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  msg('Lecture du PDF…');
+  try{
+    const l=parse(await lire(f));
+    if(!l.length){msg('Aucun élève trouvé dans ce PDF.');return}
+    eleves=l;await tx('kv','readwrite',s=>s.put(l,'eleves'));
+    nbTxt();msg(l.length+' élèves chargés.');render();
+  }catch(x){msg('Lecture impossible (internet est nécessaire la première fois).')}
+  e.target.value='';
+};
+
+/* ---- recherche et nom de fichier ---- */
+function cands(q){
+  q=norm(q.trim());if(!q)return[];
+  return eleves.filter(e=>{const p=norm(e.p);return p.startsWith(q)||p.split(' ').some(w=>w.startsWith(q))});
+}
+function resolve(p){
+  const c=cands(p.q);let e=c.length===1?c[0]:null;
+  if(!e){const q=norm(p.q.trim()),ex=c.filter(x=>norm(x.p).split(' ')[0]===q);if(ex.length===1)e=ex[0]}
+  if(e)p.m=e.m;else if(!c.some(x=>x.m===p.m))p.m=null;
+}
+function nameOf(p){
+  const e=eleves.find(x=>x.m===p.m);if(!e)return null;
+  const t=p.blob.type||'',ext=t.includes('png')?'png':t.includes('webp')?'webp':'jpg';
+  return clean(e.m)+'_'+clean(e.n)+'_'+clean(e.p)+'.'+ext;
+}
+function dlBlob(b,name){
+  const a=document.createElement('a'),u=URL.createObjectURL(b);
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+
+/* ---- affichage des photos ---- */
+function showRes(p,box){
+  box.textContent='';box.className='r';
+  if(!p.q.trim())return;
+  const c=cands(p.q);
+  if(!c.length){box.textContent='Aucun élève trouvé.';box.className='r bad';return}
+  if(p.m){
+    const dup=photos.some(o=>o!==p&&o.m===p.m);
+    box.textContent='✔ '+nameOf(p)+(dup?' ⚠ déjà utilisé par une autre photo':'');
+    box.className=dup?'r bad':'r ok';return;
+  }
+  const l=document.createElement('div');l.textContent='Touchez le bon élève :';box.appendChild(l);
+  c.slice(0,8).forEach(e=>{
+    const b=document.createElement('div');b.className='it';b.textContent=e.n+' '+e.p;
+    b.onclick=()=>{p.m=e.m;savePhoto(p);showRes(p,box)};box.appendChild(b);
+  });
+}
+function render(){
+  const box=$('ph');box.textContent='';$('np').textContent=photos.length;
+  photos.forEach(p=>{
+    p.url=p.url||URL.createObjectURL(p.blob);
+    const d=document.createElement('div');d.className='c';
+    const im=new Image();im.src=p.url;im.className='th';im.alt='Photo à nommer';
+    const inp=document.createElement('input');inp.type='text';inp.placeholder='Prénom de cet élève';inp.value=p.q;inp.enterKeyHint='done';
+    const res=document.createElement('div');res.className='r';
+    inp.oninput=()=>{p.q=inp.value;resolve(p);savePhoto(p);showRes(p,res)};
+    const row=document.createElement('div');row.className='row';
+    const sv=document.createElement('button');sv.textContent=p.saved?'✔ Enregistrée (refaire)':'Enregistrer';
+    sv.onclick=()=>{
+      const n=nameOf(p);if(!n){msg('Choisissez d’abord l’élève de cette photo.');return}
+      dlBlob(p.blob,n);p.saved=true;savePhoto(p);sv.textContent='✔ Enregistrée (refaire)';
+    };
+    const rm=document.createElement('button');rm.className='sec';rm.textContent='Retirer';let armed=false;
+    rm.onclick=async()=>{
+      if(!armed){armed=true;rm.textContent='Sûr ?';setTimeout(()=>{armed=false;rm.textContent='Retirer'},4000);return}
+      await delPhoto(p.id);photos=photos.filter(o=>o!==p);render();
+    };
+    row.append(sv,rm);d.append(im,inp,res,row);box.appendChild(d);showRes(p,res);
+  });
+}
+
+/* ---- ajout de photos ---- */
+async function addFiles(files){
+  let n=0;
+  for(const f of files){if(!f.type||f.type.startsWith('image/')){await addPhoto(f,f.name);n++}}
+  photos=await allPhotos();render();msg(n+' photo(s) ajoutée(s). Tapez le prénom sous chaque photo.');
+}
+$('gal').onchange=e=>{const l=[...e.target.files];e.target.value='';addFiles(l)};
+$('cam').onchange=e=>{const l=[...e.target.files];e.target.value='';addFiles(l)};
+
+/* ---- ZIP et remise à zéro ---- */
+$('zip').onclick=async()=>{
+  try{
+    const z=new JSZip(),seen={};let n=0;
+    for(const p of photos){
+      const nm=nameOf(p);if(!nm)continue;
+      let f=nm;if(seen[nm]){seen[nm]++;f=nm.replace(/(\.\w+)$/,'-'+seen[nm]+'$1')}else seen[nm]=1;
+      z.file(f,p.blob);n++;
+    }
+    if(!n){msg('Aucune photo n’a encore d’élève.');return}
+    dlBlob(await z.generateAsync({type:'blob'}),'Photos_EducMaster.zip');msg('ZIP de '+n+' photo(s) prêt.');
+  }catch(x){msg('ZIP impossible pour le moment (internet nécessaire la première fois).')}
+};
+let arm=false;const FIN='J’ai fini : tout remettre à zéro';
+$('fin').onclick=async()=>{
+  if(!arm){
+    arm=true;const n=photos.filter(p=>p.m&&!p.saved).length;
+    $('fin').textContent='Oui, j’ai fini'+(n?' ('+n+' pas encore enregistrées)':'');
+    setTimeout(()=>{arm=false;$('fin').textContent=FIN},6000);return;
+  }
+  await clearPhotos();photos=[];arm=false;$('fin').textContent=FIN;render();msg('Tout est remis à zéro.');
+};
+
+/* ---- démarrage ---- */
+(async()=>{
+  eleves=(await tx('kv','readonly',s=>s.get('eleves')))||[];nbTxt();
+  let recu=false;
+  try{
+    if(window.caches&&location.search.includes('partage')){
+      const c=await caches.open('partage');
+      for(const k of await c.keys()){
+        const r=await c.match(k);await addPhoto(await r.blob(),r.headers.get('X-Name')||'photo');await c.delete(k);recu=true;
+      }
+    }
+  }catch(e){}
+  photos=await allPhotos();render();
+  if(recu)msg('Photos reçues : tapez le prénom sous chaque photo.');
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
