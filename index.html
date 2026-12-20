@@ -41,6 +41,7 @@ input[type=file]{display:none}
 #msg{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--bd);font-weight:600;font-size:14px;word-break:break-all}
 #msg:empty{display:none}
 .ct{display:flex;gap:8px;margin-top:10px}.ct a{flex:1;padding:12px 6px}
+.lnk{background:none;color:var(--ac);border:0;padding:8px 0;text-align:left;font-weight:600;width:auto;text-decoration:underline}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
@@ -78,7 +79,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 <a class="btn" href="https://wa.me/2290196908130?text=Bonjour%2C%20je%20vous%20%C3%A9cris%20depuis%20l%E2%80%99application%20Photo%20%C3%89duc%20Master." target="_blank" rel="noopener">WhatsApp</a>
 <a class="btn" href="mailto:genieideepromotion@gmail.com?subject=Photo%20%C3%89duc%20Master">E-mail</a>
 </div></div>
-<footer>Photo Éduc Master · version 1.0 · 2026</footer>
+<footer>Photo Éduc Master · version 1.1 · 2026</footer>
 </div>
 
 <script>
@@ -88,7 +89,7 @@ const sx=x=>x==='M'||x==='F';
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const clean=s=>s.trim().replace(/\s*-\s*/g,'-').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_');
 const msg=t=>{$('msg').textContent=t};
-let eleves=[],photos=[];
+let eleves=[],photos=[],manuels=[],total=0;
 
 /* ---- stockage durable (IndexedDB) ---- */
 const DB=new Promise((ok,ko)=>{const r=indexedDB.open('educ',1);
@@ -105,6 +106,69 @@ const clearPhotos=()=>tx('photos','readwrite',s=>s.clear());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 /* ---- lecture du PDF ---- */
+const isMat=t=>/^\d{8,15}$/.test(t.trim());
+async function lire(file){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const c=await(await pdf.getPage(p)).getTextContent();
+    pages.push(c.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.normalize('NFC'),x:i.transform[4],y:i.transform[5]})));
+  }
+  return pages;
+}
+/* Lecture par colonnes : un élève = une ligne portant le matricule ; les lignes
+   au-dessus et en dessous (prénoms longs coupés) lui sont rattachées par position. */
+function parseItems(pages){
+  const out=[];let total=0,H=null;
+  for(const pg of pages){
+    const h={};
+    for(const i of pg){
+      const t=norm(i.s.trim());
+      if(/^matricule\b/.test(t))h.mat=i.x;else if(/^nom\b/.test(t))h.nom=i.x;
+      else if(/^prenoms?\b/.test(t))h.pre=i.x;else if(/^sexe\b/.test(t))h.sex=i.x;
+      const m=/total\s*:\s*(\d+)/i.exec(i.s);if(m)total=+m[1];
+    }
+    if(h.nom!=null&&h.pre!=null&&h.sex!=null)H=h;
+    if(!H)continue;
+    const P=[];
+    for(const i of pg){
+      const s=i.s.trim(),m=/^(\d{8,15})\s+(\S.*)$/.exec(s);
+      if(m&&i.x<H.nom-5){P.push({s:m[1],x:i.x,y:i.y});P.push({s:m[2],x:H.nom,y:i.y})}else P.push(i);
+    }
+    const Q=[];
+    for(const i of P){
+      if(i.x>=H.nom-3&&i.x<H.pre-3){
+        const tk=i.s.trim().split(/\s+/);let k=0;while(k<tk.length&&up(tk[k]))k++;
+        if(k>0&&k<tk.length){Q.push({s:tk.slice(0,k).join(' '),x:i.x,y:i.y});Q.push({s:tk.slice(k).join(' '),x:H.pre,y:i.y});continue}
+      }
+      Q.push(i);
+    }
+    const anc=Q.filter(i=>isMat(i.s)&&i.x<H.nom-5).sort((a,b)=>b.y-a.y);
+    if(!anc.length)continue;
+    let gap=20;
+    if(anc.length>1){const d=anc.slice(1).map((a,k)=>anc[k].y-a.y).sort((a,b)=>a-b);gap=d[Math.floor(d.length/2)]/2}
+    const rows=anc.map(a=>({m:a.s.trim(),y:a.y,n:[],p:[]}));
+    for(const i of Q){
+      if(i.x<H.nom-3||i.x>=H.sex-3||!i.s.trim())continue;
+      const t=norm(i.s.trim());if(/^(nom|prenoms?)\b/.test(t)&&i.y>rows[0].y)continue;
+      let best=null,bd=1e9;
+      for(const r of rows){const d=Math.abs(r.y-i.y);if(d<bd){bd=d;best=r}}
+      if(best&&bd<=gap)(i.x<H.pre-3?best.n:best.p).push(i);
+    }
+    const f=a=>a.sort((u,v)=>v.y-u.y||u.x-v.x).map(i=>i.s.trim()).join(' ').replace(/\s+/g,' ');
+    for(const r of rows){const n=f(r.n),p=f(r.p);if(n||p)out.push({m:r.m,n:n,p:p})}
+  }
+  return{list:out,total};
+}
+/* Ancienne lecture par lignes (secours) */
+function toLines(pages){
+  const lines=[];
+  for(const pg of pages){
+    const it=pg.slice().sort((a,b)=>b.y-a.y||a.x-b.x);let cur=null;
+    for(const i of it){if(cur&&Math.abs(cur.y-i.y)<3)cur.t.push(i);else{cur={y:i.y,t:[i]};lines.push(cur)}}
+  }
+  return lines.map(l=>l.t.sort((a,b)=>a.x-b.x).map(i=>i.s.trim()).join(' '));
+}
 function parse(lines){
   const deb=/^\s*\d+\s+(\d{12,14})\s+(.*)$/,out=[];
   let mat=null,t=[],fini=false;
@@ -121,34 +185,32 @@ function parse(lines){
   }
   flush();return out;
 }
-async function lire(file){
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,lines=[];
-  for(let p=1;p<=pdf.numPages;p++){
-    const c=await(await pdf.getPage(p)).getTextContent();
-    const it=c.items.filter(i=>i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
-    let cur=null;
-    for(const i of it){if(cur&&Math.abs(cur.y-i.y)<3)cur.t.push(i);else{cur={y:i.y,t:[i]};lines.push(cur)}}
-  }
-  return lines.map(l=>l.t.sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ').normalize('NFC'));
-}
-const nbTxt=()=>{$('nb').textContent=eleves.length};
+const nbTxt=()=>{$('nb').textContent=eleves.length+(total?' / '+total:'')};
+const saveManuels=()=>tx('kv','readwrite',s=>s.put(manuels,'manuels'));
 $('pdf').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   msg('Lecture du PDF…');
   try{
-    const l=parse(await lire(f));
+    const pages=await lire(f),a=parseItems(pages),b=parse(toLines(pages));
+    const l=a.list.length>=b.length?a.list:b;
     if(!l.length){msg('Aucun élève trouvé dans ce PDF.');return}
-    eleves=l;await tx('kv','readwrite',s=>s.put(l,'eleves'));
-    nbTxt();msg(l.length+' élèves chargés.');render();
+    total=a.total||0;
+    await tx('kv','readwrite',s=>s.put(l,'eleves'));await tx('kv','readwrite',s=>s.put(total,'total'));
+    eleves=l.concat(manuels.filter(x=>!l.some(y=>y.m===x.m)));
+    nbTxt();render();
+    msg(l.length+' élèves lus'+(total?' sur '+total+' dans le PDF':'')+(total&&l.length<total?' ⚠ certains manquent : ajoutez-les à la main depuis la photo concernée.':'.'));
   }catch(x){msg('Lecture impossible (internet est nécessaire la première fois).')}
   e.target.value='';
 };
 
 /* ---- recherche et nom de fichier ---- */
 function cands(q){
-  q=norm(q.trim());if(!q)return[];
-  return eleves.filter(e=>{const p=norm(e.p);return p.startsWith(q)||p.split(' ').some(w=>w.startsWith(q))});
+  const qs=norm(q.trim()).split(/\s+/).filter(Boolean);
+  if(!qs.length)return[];
+  return eleves.filter(e=>{
+    const w=norm(e.n+' '+e.p).split(/\s+/);
+    return qs.every(x=>w.some(v=>v.startsWith(x))||e.m.startsWith(x));
+  });
 }
 function resolve(p){
   const c=cands(p.q);let e=c.length===1?c[0]:null;
@@ -167,11 +229,32 @@ function dlBlob(b,name){
 }
 
 /* ---- affichage des photos ---- */
+function formManuel(p,box){
+  box.textContent='';box.className='';
+  const mk=(ph,val,mode)=>{const x=document.createElement('input');x.type='text';x.placeholder=ph;x.value=val||'';if(mode)x.inputMode=mode;x.style.marginTop='6px';return x};
+  const t=document.createElement('div');t.className='r';t.textContent='Ajouter l’élève à la main :';
+  const qm=mk('Numéro matricule','','numeric'),qn=mk('Nom (ex. KOUASSI)',''),qp=mk('Prénoms',p.q.trim());
+  const ok=document.createElement('button');ok.textContent='Ajouter et utiliser';ok.style.marginTop='8px';
+  const no=document.createElement('button');no.className='sec';no.textContent='Annuler';no.style.marginTop='6px';
+  ok.onclick=async()=>{
+    const m=qm.value.replace(/\D/g,''),n=qn.value.trim().toUpperCase(),pr=qp.value.trim();
+    if(!m||!n||!pr){msg('Remplissez le matricule, le nom et les prénoms.');return}
+    if(eleves.some(x=>x.m===m)){msg('Ce matricule existe déjà dans la liste.');return}
+    const e={m,n,p:pr};manuels.push(e);eleves.push(e);await saveManuels();nbTxt();
+    p.m=e.m;await savePhoto(p);showRes(p,box);msg('Élève ajouté.');
+  };
+  no.onclick=()=>showRes(p,box);
+  box.append(t,qm,qn,qp,ok,no);
+}
+function lienManuel(p,box){
+  const b=document.createElement('button');b.className='lnk';b.textContent='Élève absent de la liste ? Ajouter à la main';
+  b.onclick=()=>formManuel(p,box);box.appendChild(b);
+}
 function showRes(p,box){
   box.textContent='';box.className='r';
   if(!p.q.trim())return;
   const c=cands(p.q);
-  if(!c.length){box.textContent='Aucun élève trouvé.';box.className='r bad';return}
+  if(!c.length){box.textContent='Aucun élève trouvé.';box.className='r bad';lienManuel(p,box);return}
   if(p.m){
     const dup=photos.some(o=>o!==p&&o.m===p.m);
     box.textContent='✔ '+nameOf(p)+(dup?' ⚠ déjà utilisé par une autre photo':'');
@@ -182,6 +265,7 @@ function showRes(p,box){
     const b=document.createElement('div');b.className='it';b.textContent=e.n+' '+e.p;
     b.onclick=()=>{p.m=e.m;savePhoto(p);showRes(p,box)};box.appendChild(b);
   });
+  lienManuel(p,box);
 }
 function render(){
   const box=$('ph');box.textContent='';$('np').textContent=photos.length;
@@ -241,7 +325,10 @@ $('fin').onclick=async()=>{
 
 /* ---- démarrage ---- */
 (async()=>{
-  eleves=(await tx('kv','readonly',s=>s.get('eleves')))||[];nbTxt();
+  const base=(await tx('kv','readonly',s=>s.get('eleves')))||[];
+  manuels=(await tx('kv','readonly',s=>s.get('manuels')))||[];
+  total=(await tx('kv','readonly',s=>s.get('total')))||0;
+  eleves=base.concat(manuels.filter(x=>!base.some(y=>y.m===x.m)));nbTxt();
   let recu=false;
   try{
     if(window.caches&&location.search.includes('partage')){
