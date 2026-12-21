@@ -42,6 +42,13 @@ input[type=file]{display:none}
 #msg:empty{display:none}
 .ct{display:flex;gap:8px;margin-top:10px}.ct a{flex:1;padding:12px 6px}
 .ta{width:100%;font:inherit;font-size:15px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);margin-top:8px}
+#gd{position:fixed;inset:0;background:rgba(20,12,8,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+#gd .g{background:var(--card);border:1px solid var(--bd);border-radius:22px;max-width:420px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+#gd .gb{width:54px;height:54px;border-radius:50%;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;margin:0 auto 14px}
+#gd .gt{font-size:21px;font-weight:700;text-align:center;margin-bottom:10px}
+#gd .gx{font-size:16px;line-height:1.55;text-align:center}
+.gi{display:flex;gap:7px;justify-content:center;margin:18px 0 14px}
+.gi i{width:9px;height:9px;border-radius:50%;background:var(--bd)}.gi i.on{background:var(--ac)}
 .lnk{background:none;color:var(--ac);border:0;padding:8px 0;text-align:left;font-weight:600;width:auto;text-decoration:underline}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 </style>
@@ -80,7 +87,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 <a class="btn" href="https://wa.me/2290196908130?text=Bonjour%2C%20je%20vous%20%C3%A9cris%20depuis%20l%E2%80%99application%20Photo%20%C3%89duc%20Master." target="_blank" rel="noopener">WhatsApp</a>
 <a class="btn" href="mailto:genieideepromotion@gmail.com?subject=Photo%20%C3%89duc%20Master">E-mail</a>
 </div></div>
-<footer>Photo Éduc Master · version 1.4 · 2026<br><button id="lcc" class="lnk" style="text-align:center">Espace concepteur</button></footer>
+<footer>Photo Éduc Master · version 1.5 · 2026<br><button id="lgd" class="lnk" style="text-align:center">Guide d’utilisation</button> · <button id="lcc" class="lnk" style="text-align:center">Espace concepteur</button></footer>
 </div>
 
 <div class="w" id="lock" style="display:none">
@@ -123,6 +130,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 <button id="cgDel" class="sec" style="margin-top:12px">Retirer la clé de ce téléphone</button></div>
 </div>
 </div>
+
+<div id="gd"><div class="g">
+<div class="gb" id="gb"></div><div class="gt" id="gt"></div><div class="gx" id="gx"></div>
+<div class="gi" id="gdots"></div>
+<button id="gnx">Suivant</button>
+<button id="gsk" class="lnk" style="display:block;margin:6px auto 0;text-align:center">Passer</button>
+</div></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -237,6 +251,28 @@ $('cgDel').onclick=async()=>{
   if(!delArm){delArm=true;$('cgDel').textContent='Sûr ? Gardez Cle-privee.txt';setTimeout(()=>{delArm=false;$('cgDel').textContent='Retirer la clé de ce téléphone'},5000);return}
   await tx('kv','readwrite',s=>s.delete('cle'));delArm=false;$('cgDel').textContent='Retirer la clé de ce téléphone';ouvrirCC();
 };
+
+/* ---- guide d'accueil ---- */
+const GUIDE=[
+  ['📷','Bienvenue','Photo Éduc Master renomme les photos d’identité de vos élèves au format exigé par EducMaster : matricule_NOM_Prénoms.'],
+  ['1','Importez la liste','Exportez la liste des élèves en PDF depuis EducMaster, puis touchez « Importer le PDF ». À faire une seule fois par classe : la liste reste gardée.'],
+  ['2','Ajoutez les photos','Touchez « Galerie » pour choisir plusieurs photos d’un coup, ou « Prendre ». Elles apparaissent en haut. Depuis WhatsApp, utilisez « Partager ».'],
+  ['3','Tapez le prénom','Sous chaque photo, tapez le prénom ou le nom. Si plusieurs élèves correspondent, touchez le bon. Si l’élève manque, utilisez « Ajouter à la main ».'],
+  ['4','Enregistrez','Touchez « Enregistrer » sous chaque photo, ou « Tout enregistrer en ZIP ». Vos photos restent gardées jusqu’à « J’ai fini ».']
+];
+let gi=0;
+function guideAff(){
+  const g=GUIDE[gi];$('gb').textContent=g[0];$('gt').textContent=g[1];$('gx').textContent=g[2];
+  $('gnx').textContent=gi===GUIDE.length-1?'Commencer':'Suivant';
+  $('gsk').style.display=gi===GUIDE.length-1?'none':'block';
+  const dots=$('gdots');dots.textContent='';
+  GUIDE.forEach((_,i)=>{const e=document.createElement('i');if(i===gi)e.className='on';dots.appendChild(e)});
+}
+function ouvrirGuide(){gi=0;guideAff();$('gd').style.display='flex'}
+async function fermerGuide(){$('gd').style.display='none';await tx('kv','readwrite',s=>s.put(1,'guide'))}
+$('gnx').onclick=()=>{if(gi<GUIDE.length-1){gi++;guideAff()}else fermerGuide()};
+$('gsk').onclick=fermerGuide;
+$('lgd').onclick=ouvrirGuide;
 
 /* ---- lecture du PDF ---- */
 const isMat=t=>/^\d{8,15}$/.test(t.trim());
@@ -463,6 +499,7 @@ $('fin').onclick=async()=>{
   const act=(await tx('kv','readonly',s=>s.get('act')))||localStorage.getItem('act')||'';
   if(!(act&&await verifie(id,act))){montrerVerrou(id);return}
   $('app').style.display='block';
+  if(!(await tx('kv','readonly',s=>s.get('guide'))))ouvrirGuide();
   const base=(await tx('kv','readonly',s=>s.get('eleves')))||[];
   manuels=(await tx('kv','readonly',s=>s.get('manuels')))||[];
   total=(await tx('kv','readonly',s=>s.get('total')))||0;
