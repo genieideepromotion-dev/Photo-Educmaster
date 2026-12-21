@@ -41,6 +41,7 @@ input[type=file]{display:none}
 #msg{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--bd);font-weight:600;font-size:14px;word-break:break-all}
 #msg:empty{display:none}
 .ct{display:flex;gap:8px;margin-top:10px}.ct a{flex:1;padding:12px 6px}
+.ta{width:100%;font:inherit;font-size:15px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);margin-top:8px}
 .lnk{background:none;color:var(--ac);border:0;padding:8px 0;text-align:left;font-weight:600;width:auto;text-decoration:underline}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 </style>
@@ -51,7 +52,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 <body>
 <header><div class="hd"><img alt="Logo Photo Éduc Master" src="data:image/png;base64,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"><div><h1>Photo Éduc Master</h1><p>Photos d’identité au format EducMaster</p></div></div></header>
 
-<div class="w">
+<div class="w" id="app" style="display:none">
 <div class="chips"><span class="chip"><span id="nb">0</span> élèves</span><span class="chip"><span id="np">0</span> photos</span></div>
 <div id="msg"></div>
 
@@ -79,7 +80,48 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 4px}
 <a class="btn" href="https://wa.me/2290196908130?text=Bonjour%2C%20je%20vous%20%C3%A9cris%20depuis%20l%E2%80%99application%20Photo%20%C3%89duc%20Master." target="_blank" rel="noopener">WhatsApp</a>
 <a class="btn" href="mailto:genieideepromotion@gmail.com?subject=Photo%20%C3%89duc%20Master">E-mail</a>
 </div></div>
-<footer>Photo Éduc Master · version 1.1 · 2026</footer>
+<footer>Photo Éduc Master · version 1.4 · 2026<br><button id="lcc" class="lnk" style="text-align:center">Espace concepteur</button></footer>
+</div>
+
+<div class="w" id="lock" style="display:none">
+<div class="c"><div class="t">Application privée</div>
+<div class="m">Cette application est réservée aux personnes autorisées par son concepteur. Pour obtenir l’accès, envoyez le numéro de ce téléphone à Adonaï GOUHIZOUN.</div>
+<div id="did" style="font-family:ui-monospace,Consolas,monospace;font-size:22px;font-weight:700;text-align:center;margin:16px 0;letter-spacing:1px"></div>
+<button id="wa">Demander l’accès par WhatsApp</button>
+<button id="cpid" class="sec" style="margin-top:8px">Copier mon numéro</button></div>
+<div class="c"><div class="t">J’ai reçu mon code</div>
+<textarea id="code" rows="4" placeholder="Collez ici le code d’activation" style="width:100%;font:inherit;font-size:15px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)"></textarea>
+<button id="act" style="margin-top:8px">Activer</button>
+<div id="lmsg" class="r"></div></div>
+<div style="text-align:center"><button id="lcc2" class="lnk">Espace concepteur</button></div>
+</div>
+<div class="w" id="cc" style="display:none">
+<div class="c"><div class="t">Espace concepteur</div>
+<div class="m">Réservé au concepteur de l’application. Numéro de ce téléphone : <b id="ccId"></b></div>
+<button id="ccBack" class="sec" style="margin-top:10px">← Retour</button></div>
+
+<div class="c" id="ccKey" style="display:none"><div class="t">Clé du concepteur</div>
+<div class="m">Collez ici, une seule fois, tout le contenu du fichier Cle-privee.txt. La clé reste gardée sur ce téléphone.</div>
+<textarea id="ckTxt" class="ta" rows="5" placeholder="Collez la clé ici"></textarea>
+<button id="ckSave" style="margin-top:8px">Enregistrer la clé</button>
+<div id="ckMsg" class="r"></div></div>
+
+<div id="ccGen" style="display:none">
+<div class="c"><div class="t">Autoriser un téléphone</div>
+<div class="m">Collez le numéro affiché sur l’écran verrouillé de la personne (exemple : AB3D-EF4G-HJ5K).</div>
+<input id="cgNom" type="text" placeholder="Nom de la personne (facultatif)" style="margin-top:8px">
+<input id="cgId" type="text" placeholder="Numéro du téléphone" autocapitalize="characters" autocomplete="off" style="margin-top:8px">
+<button id="cgGo" style="margin-top:8px">Créer le code</button>
+<div id="cgMsg" class="r"></div>
+<textarea id="cgOut" class="ta" rows="4" readonly style="display:none"></textarea>
+<button id="cgCp" class="sec" style="display:none;margin-top:8px">Copier le code</button>
+<button id="cgWa" class="sec" style="display:none;margin-top:8px">Envoyer par WhatsApp</button></div>
+<div class="c"><div class="t">Mon téléphone</div>
+<div class="m">Active l’application sur ce téléphone avec votre clé.</div>
+<button id="cgMe" style="margin-top:8px">Activer ce téléphone</button></div>
+<div class="c"><div class="t">Téléphones autorisés</div><div id="cgJr" class="m">Aucun pour le moment.</div>
+<button id="cgDel" class="sec" style="margin-top:12px">Retirer la clé de ce téléphone</button></div>
+</div>
 </div>
 
 <script>
@@ -98,12 +140,103 @@ const DB=new Promise((ok,ko)=>{const r=indexedDB.open('educ',1);
 function tx(st,mode,fn){return DB.then(db=>new Promise((ok,ko)=>{
   const t=db.transaction(st,mode),r=fn(t.objectStore(st));
   t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)}))}
-const allPhotos=()=>tx('photos','readonly',s=>s.getAll());
-const addPhoto=(blob,name)=>tx('photos','readwrite',s=>s.add({blob,name,q:'',m:null,saved:false}));
+const allPhotos=()=>tx('photos','readonly',s=>s.getAll()).then(a=>a.sort((x,y)=>(y.b||0)-(x.b||0)||x.id-y.id));
+const addPhoto=(blob,name,b)=>tx('photos','readwrite',s=>s.add({blob,name,b:b||Date.now(),q:'',m:null,saved:false}));
 const savePhoto=p=>{const o=Object.assign({},p);delete o.url;return tx('photos','readwrite',s=>s.put(o))};
 const delPhoto=id=>tx('photos','readwrite',s=>s.delete(id));
 const clearPhotos=()=>tx('photos','readwrite',s=>s.clear());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---- accès réservé (code d'activation lié au téléphone) ---- */
+const PUB={"kty":"EC","x":"G42VHOhamgSjiJUS-5ZXaFsuAGBR8AxMutrf1letQ2o","y":"y-CU_YhQ7XT3hoDK3HbtHOeACxGvmRms20eU5RQ9u50","crv":"P-256"};
+const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+const fmtId=id=>id.match(/.{4}/g).join('-');
+async function devId(){
+  let id=(await tx('kv','readonly',s=>s.get('devid')))||localStorage.getItem('devid');
+  if(!id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(12));id=[...r].map(x=>A[x%32]).join('')}
+  try{localStorage.setItem('devid',id)}catch(e){}
+  await tx('kv','readwrite',s=>s.put(id,'devid'));
+  return id;
+}
+async function verifie(id,code){
+  try{
+    const k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,unb64u(code.replace(/\s+/g,'')),new TextEncoder().encode('PEM1|'+id));
+  }catch(e){return false}
+}
+function montrerVerrou(id){
+  $('lock').style.display='block';$('did').textContent=fmtId(id);
+  $('wa').onclick=()=>window.open('https://wa.me/2290196908130?text='+encodeURIComponent('Bonjour, je demande l’accès à Photo Éduc Master. Numéro de mon téléphone : '+fmtId(id)),'_blank','noopener');
+  $('cpid').onclick=async()=>{
+    try{await navigator.clipboard.writeText(fmtId(id));$('lmsg').className='r ok';$('lmsg').textContent='Numéro copié.'}
+    catch(e){$('lmsg').className='r bad';$('lmsg').textContent='Copie impossible : recopiez le numéro à la main.'}
+  };
+  $('act').onclick=async()=>{
+    const c=$('code').value.replace(/\s+/g,'');
+    if(c&&await verifie(id,c)){
+      await tx('kv','readwrite',s=>s.put(c,'act'));try{localStorage.setItem('act',c)}catch(e){}
+      location.reload();
+    }else{$('lmsg').className='r bad';$('lmsg').textContent='Code invalide pour ce téléphone. Collez le code en entier.'}
+  };
+}
+
+/* ---- espace concepteur (la clé reste sur le téléphone du concepteur) ---- */
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const cleStockee=async()=>(await tx('kv','readonly',s=>s.get('cle')))||null;
+async function signe(id,jwk){
+  const k=await crypto.subtle.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+  return b64u(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,new TextEncoder().encode('PEM1|'+id)));
+}
+async function jrRender(){
+  const J=(await tx('kv','readonly',s=>s.get('journal')))||[],b=$('cgJr');b.textContent='';
+  if(!J.length){b.textContent='Aucun pour le moment.';return}
+  J.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='it';d.textContent=(x.n||'(sans nom)')+' · '+x.id+' · '+x.d;b.appendChild(d)});
+}
+async function ouvrirCC(){
+  $('app').style.display='none';$('lock').style.display='none';$('cc').style.display='block';window.scrollTo(0,0);
+  $('ccId').textContent=fmtId(await devId());
+  const jwk=await cleStockee();
+  $('ccKey').style.display=jwk?'none':'block';$('ccGen').style.display=jwk?'block':'none';
+  if(jwk)jrRender();
+}
+$('lcc').onclick=ouvrirCC;$('lcc2').onclick=ouvrirCC;
+$('ccBack').onclick=()=>location.reload();
+$('ckSave').onclick=async()=>{
+  const m=$('ckMsg');
+  try{
+    const jwk=JSON.parse($('ckTxt').value.trim()),t=await signe('TESTTESTTEST',jwk);
+    if(!(await verifie('TESTTESTTEST',t)))throw 0;
+    await tx('kv','readwrite',s=>s.put(jwk,'cle'));$('ckTxt').value='';m.textContent='';ouvrirCC();
+  }catch(e){m.className='r bad';m.textContent='Clé non valide : collez tout le contenu du fichier Cle-privee.txt.'}
+};
+$('cgGo').onclick=async()=>{
+  const m=$('cgMsg'),id=$('cgId').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(id.length!==12){m.className='r bad';m.textContent='Le numéro doit avoir 12 caractères (exemple : AB3D-EF4G-HJ5K).';return}
+  try{
+    const code=await signe(id,await cleStockee());
+    $('cgOut').value=code;['cgOut','cgCp','cgWa'].forEach(i=>$(i).style.display='block');
+    const f=fmtId(id);m.className='r ok';m.textContent='Code créé pour '+f+'.';
+    const J=(await tx('kv','readonly',s=>s.get('journal')))||[];
+    if(!J.some(x=>x.id===f)){J.push({n:$('cgNom').value.trim(),id:f,d:new Date().toLocaleDateString('fr-FR')});await tx('kv','readwrite',s=>s.put(J,'journal'))}
+    jrRender();
+  }catch(e){m.className='r bad';m.textContent='Impossible de créer le code.'}
+};
+$('cgCp').onclick=async()=>{
+  const m=$('cgMsg');
+  try{await navigator.clipboard.writeText($('cgOut').value);m.className='r ok';m.textContent='Code copié.'}
+  catch(e){$('cgOut').select();m.className='r bad';m.textContent='Copiez le code à la main (il est sélectionné).'}
+};
+$('cgWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent($('cgOut').value),'_blank','noopener');
+$('cgMe').onclick=async()=>{
+  const c=await signe(await devId(),await cleStockee());
+  await tx('kv','readwrite',s=>s.put(c,'act'));try{localStorage.setItem('act',c)}catch(e){}
+  location.reload();
+};
+let delArm=false;
+$('cgDel').onclick=async()=>{
+  if(!delArm){delArm=true;$('cgDel').textContent='Sûr ? Gardez Cle-privee.txt';setTimeout(()=>{delArm=false;$('cgDel').textContent='Retirer la clé de ce téléphone'},5000);return}
+  await tx('kv','readwrite',s=>s.delete('cle'));delArm=false;$('cgDel').textContent='Retirer la clé de ce téléphone';ouvrirCC();
+};
 
 /* ---- lecture du PDF ---- */
 const isMat=t=>/^\d{8,15}$/.test(t.trim());
@@ -293,9 +426,10 @@ function render(){
 
 /* ---- ajout de photos ---- */
 async function addFiles(files){
-  let n=0;
-  for(const f of files){if(!f.type||f.type.startsWith('image/')){await addPhoto(f,f.name);n++}}
-  photos=await allPhotos();render();msg(n+' photo(s) ajoutée(s). Tapez le prénom sous chaque photo.');
+  let n=0;const b=Date.now();
+  for(const f of files){if(!f.type||f.type.startsWith('image/')){await addPhoto(f,f.name,b);n++}}
+  photos=await allPhotos();render();msg(n+' photo(s) ajoutée(s) en haut. Tapez le prénom sous chaque photo.');
+  const first=document.querySelector('#ph input[type=text]');if(first&&n)first.focus();
 }
 $('gal').onchange=e=>{const l=[...e.target.files];e.target.value='';addFiles(l)};
 $('cam').onchange=e=>{const l=[...e.target.files];e.target.value='';addFiles(l)};
@@ -325,6 +459,10 @@ $('fin').onclick=async()=>{
 
 /* ---- démarrage ---- */
 (async()=>{
+  const id=await devId();
+  const act=(await tx('kv','readonly',s=>s.get('act')))||localStorage.getItem('act')||'';
+  if(!(act&&await verifie(id,act))){montrerVerrou(id);return}
+  $('app').style.display='block';
   const base=(await tx('kv','readonly',s=>s.get('eleves')))||[];
   manuels=(await tx('kv','readonly',s=>s.get('manuels')))||[];
   total=(await tx('kv','readonly',s=>s.get('total')))||0;
@@ -332,9 +470,9 @@ $('fin').onclick=async()=>{
   let recu=false;
   try{
     if(window.caches&&location.search.includes('partage')){
-      const c=await caches.open('partage');
+      const c=await caches.open('partage'),b=Date.now();
       for(const k of await c.keys()){
-        const r=await c.match(k);await addPhoto(await r.blob(),r.headers.get('X-Name')||'photo');await c.delete(k);recu=true;
+        const r=await c.match(k);await addPhoto(await r.blob(),r.headers.get('X-Name')||'photo',b);await c.delete(k);recu=true;
       }
     }
   }catch(e){}
